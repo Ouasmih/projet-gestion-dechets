@@ -154,8 +154,3 @@ Les erreurs renvoient un code HTTP et un message clair, par exemple :
 - `400` : `"La poubelle 99 n'existe pas"` (en créant un circuit)
 - `503` : `"Le service Ressources ne répond pas (est-il lancé sur le port 8081 ?)"`
 
-Pour repartir d'une base vide, arrêtez le service et supprimez son dossier `data/`.
-
-> Projet pédagogique : la clé secrète est écrite dans `application.properties` pour rester simple.
-> Dans une vraie application, on la mettrait dans une variable d'environnement.
-# projet-gestion-dechets
