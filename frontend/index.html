@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestion des déchets</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>Gestion des déchets</h1>
+    <!-- Affiché seulement quand on est connecté -->
+    <div id="zone-utilisateur" hidden>
+        Connecté : <b id="nom-utilisateur"></b>
+        <button id="btn-deconnexion" class="secondaire">Déconnexion</button>
+    </div>
+</header>
+
+<!-- Zone pour les messages (succès en vert, erreurs en rouge) -->
+<p id="message" hidden></p>
+
+<!-- ========== Écran de connexion (service Auth) ========== -->
+<section id="ecran-connexion" class="carte">
+    <h2>Connexion</h2>
+    <form id="form-connexion">
+        <input id="login-username" placeholder="Nom d'utilisateur" required>
+        <input id="login-motdepasse" type="password" placeholder="Mot de passe" required>
+        <button type="submit">Se connecter</button>
+        <button type="button" id="btn-inscription" class="secondaire">Créer un compte</button>
+    </form>
+</section>
+
+<!-- ========== Application (affichée après la connexion) ========== -->
+<main id="ecran-application" hidden>
+
+    <!-- Un onglet par microservice -->
+    <nav>
+        <button data-onglet="ressources" class="actif">Ressources</button>
+        <button data-onglet="planification">Planification</button>
+        <button data-onglet="collectes">Collectes</button>
+        <button data-onglet="suivi">Suivi</button>
+    </nav>
+
+    <!-- ===== Onglet Ressources (port 8081) ===== -->
+    <section id="onglet-ressources" class="onglet">
+        <div class="carte">
+            <h2>Poubelles</h2>
+            <form id="form-poubelle">
+                <input type="hidden" id="poubelle-id">
+                <input id="poubelle-adresse" placeholder="Adresse" required>
+                <select id="poubelle-type">
+                    <option>ORDURES</option>
+                    <option>VERRE</option>
+                    <option>PLASTIQUE</option>
+                    <option>PAPIER</option>
+                </select>
+                <input id="poubelle-capacite" type="number" min="1" placeholder="Capacité (litres)" required>
+                <button type="submit" id="poubelle-bouton">Ajouter</button>
+                <button type="button" id="poubelle-annuler" class="secondaire" hidden>Annuler</button>
+            </form>
+            <table>
+                <thead><tr><th>ID</th><th>Adresse</th><th>Type</th><th>Capacité (L)</th><th>Actions</th></tr></thead>
+                <tbody id="liste-poubelles"></tbody>
+            </table>
+        </div>
+
+        <div class="carte">
+            <h2>Véhicules</h2>
+            <form id="form-vehicule">
+                <input type="hidden" id="vehicule-id">
+                <input id="vehicule-immatriculation" placeholder="Immatriculation" required>
+                <input id="vehicule-modele" placeholder="Modèle">
+                <input id="vehicule-capacite" type="number" min="1" placeholder="Capacité (kg)" required>
+                <button type="submit" id="vehicule-bouton">Ajouter</button>
+                <button type="button" id="vehicule-annuler" class="secondaire" hidden>Annuler</button>
+            </form>
+            <table>
+                <thead><tr><th>ID</th><th>Immatriculation</th><th>Modèle</th><th>Capacité (kg)</th><th>Actions</th></tr></thead>
+                <tbody id="liste-vehicules"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ===== Onglet Planification (port 8082) ===== -->
+    <section id="onglet-planification" class="onglet" hidden>
+        <div class="carte">
+            <h2>Équipes</h2>
+            <form id="form-equipe">
+                <input id="equipe-nom" placeholder="Nom de l'équipe" required>
+                <input id="equipe-membres" placeholder="Membres, séparés par des virgules">
+                <button type="submit">Créer</button>
+            </form>
+            <table>
+                <thead><tr><th>ID</th><th>Nom</th><th>Membres</th></tr></thead>
+                <tbody id="liste-equipes"></tbody>
+            </table>
+        </div>
+
+        <div class="carte">
+            <h2>Circuits</h2>
+            <form id="form-circuit">
+                <input id="circuit-nom" placeholder="Nom du circuit" required>
+                <select id="circuit-vehicule" required></select>
+                <div class="choix">
+                    <span>Poubelles :</span>
+                    <span id="circuit-poubelles"></span>
+                </div>
+                <button type="submit">Créer</button>
+            </form>
+            <table>
+                <thead><tr><th>ID</th><th>Nom</th><th>Véhicule</th><th>Poubelles</th><th>Équipe</th><th>Affecter une équipe</th></tr></thead>
+                <tbody id="liste-circuits"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ===== Onglet Collectes (port 8083) ===== -->
+    <section id="onglet-collectes" class="onglet" hidden>
+        <div class="carte">
+            <h2>Enregistrer une collecte</h2>
+            <form id="form-collecte">
+                <select id="collecte-poubelle" required></select>
+                <input id="collecte-date" type="date">
+                <input id="collecte-quantite" type="number" min="0.1" step="0.1" placeholder="Quantité (kg)" required>
+                <button type="submit">Enregistrer</button>
+            </form>
+        </div>
+
+        <div class="carte">
+            <h2>Collectes</h2>
+            <label>Filtrer par poubelle :
+                <select id="filtre-poubelle"></select>
+            </label>
+            <table>
+                <thead><tr><th>ID</th><th>Poubelle</th><th>Date</th><th>Quantité (kg)</th></tr></thead>
+                <tbody id="liste-collectes"></tbody>
+            </table>
+            <p><b>Total : <span id="total-collectes">0</span> kg</b></p>
+        </div>
+    </section>
+
+    <!-- ===== Onglet Suivi (port 8084) ===== -->
+    <section id="onglet-suivi" class="onglet" hidden>
+        <div class="carte">
+            <h2>État des circuits</h2>
+            <table>
+                <thead><tr><th>ID</th><th>Circuit</th><th>Équipe</th><th>État</th><th>Incidents ouverts</th></tr></thead>
+                <tbody id="liste-etats"></tbody>
+            </table>
+        </div>
+
+        <div class="carte">
+            <h2>Incidents</h2>
+            <form id="form-incident">
+                <select id="incident-circuit" required></select>
+                <input id="incident-description" placeholder="Description de l'incident" required>
+                <button type="submit">Déclarer</button>
+            </form>
+            <label>Afficher :
+                <select id="filtre-statut">
+                    <option value="">Tous</option>
+                    <option value="OUVERT">Ouverts</option>
+                    <option value="RESOLU">Résolus</option>
+                </select>
+            </label>
+            <table>
+                <thead><tr><th>ID</th><th>Circuit</th><th>Description</th><th>Statut</th><th>Déclaré le</th><th>Action</th></tr></thead>
+                <tbody id="liste-incidents"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
