@@ -158,3 +158,4 @@ Pour repartir d'une base vide, arrêtez le service et supprimez son dossier `dat
 
 > Projet pédagogique : la clé secrète est écrite dans `application.properties` pour rester simple.
 > Dans une vraie application, on la mettrait dans une variable d'environnement.
+# projet-gestion-dechets
